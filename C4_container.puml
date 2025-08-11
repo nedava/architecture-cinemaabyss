@@ -1,0 +1,108 @@
+@startuml
+
+title Диаграмма контейнеров системы "Кинобездна"
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "Пользователь", "Пользователь системы 'Кинобездна'")
+
+System_Boundary(Cinema, "Cистема 'Кинобездна'") {
+Container(SPA, "Одностраничное веб-приложение", "JavaScript, React", "Реализует взаимодействие пользователя с системой через веб-браузер")
+Container(MobileApp, "Мобильное приложение", "Swift, Kotlin", "Реализует взаимодействие пользователя с системой через мобильное приложение")
+Container(TVApp, "Приложение SmartTV", "Swift, Kotlin", "Реализует взаимодействие пользователя с системой через приложение SmartTV")
+
+Container(ApiGateway, "API Gateway", "Kong", "Единая точка входа для всех клиентов")
+
+Container(SPABff, "BFF для WEB-приложения", "NodeJS")
+Container(MobileBff, "BFF для мобильного приложения", "NodeJS")
+Container(TVBff, "BFF для SmartTV-приложения", "NodeJS")
+
+Container(UserService, "Сервис пользователей", "Golang", "Реализует функционал авторизации, настройки профиля")
+Container(SubscriptionService, "Сервис подписок", "Golang", "Управляем подписками и скидками")
+Container(PaymentService, "Сервис платежей", "Golang", "Обрабатывает платежи по подпискам")
+Container(MovieService, "Сервис фильмов", "Golang", "Хранит мета-информацию о фильмах")
+Container(RecommendationService, "Сервис рекомендаций", "Golang", "Формирует подборки фильмов и списки избранного")
+
+ContainerDb(UserDB, "БД пользователей", "PostgreSQL")
+ContainerDb(SubscriptionDB, "БД подписок", "PostgreSQL")
+ContainerDb(PaymentsDB, "БД платежей", "PostgreSQL")
+ContainerDb(MovieDB, "БД фильмов", "PostgreSQL")
+ContainerDb(RecommendationsDB, "БД рекомендаций", "PostgreSQL")
+
+ContainerQueue(CinemaRMQ, "RabbitMQ exchange")
+
+}
+
+System_Boundary(RecSys, "Рекомендательная система") {
+ContainerQueue_Ext(RecSysRMQ, "RabbitMQ Queue", "RabbitMQ")
+}
+
+ContainerDb_Ext(S3, "Хранилище данных S3")
+System_Ext(OnlineCinema, "Онлайн кинотеатр")
+System_Ext(PaymentSystem, "Платежная система")
+
+
+Rel(user, SPA, "Переходит по ссылке на ресурс")
+Rel(user, MobileApp, "Использует мобильное приложение")
+Rel(user, TVApp, "Использует приложение на телевизоре")
+Rel(user, PaymentSystem, "Производит оплату")
+
+Rel(SPA, ApiGateway, "Запрос в backend")
+Rel(MobileApp, ApiGateway, "Запрос в backend")
+Rel(TVApp, ApiGateway, "Запрос в backend")
+
+Rel(SPA, S3, "Получает контент фильма")
+Rel(MobileApp, S3, "Получает контент фильма")
+Rel(TVApp, S3, "Получает контент фильма")
+
+Rel(SPA, OnlineCinema, "Получает контент фильма")
+Rel(MobileApp, OnlineCinema, "Получает контент фильма")
+Rel(TVApp, OnlineCinema, "Получает контент фильма")
+
+Rel(ApiGateway, SPABff, "Запрос в backend")
+Rel(ApiGateway, MobileBff, "Запрос в backend")
+Rel(ApiGateway, TVBff, "Запрос в backend")
+
+BiRel(RecSysRMQ, RecommendationService, "Формирует список рекомендаций для пользователя")
+
+Rel(SPABff, UserService, "Авторизация, настройка профиля")
+Rel(MobileBff, UserService, "Авторизация, настройка профиля")
+Rel(TVBff, UserService, "Авторизация, настройка профиля")
+
+Rel(SPABff, MovieService, "Получение информации о фильмах")
+Rel(MobileBff, MovieService, "Получение информации о фильмах")
+Rel(TVBff, MovieService, "Получение информации о фильмах")
+
+Rel(SPABff, SubscriptionService, "Управление подписками")
+Rel(MobileBff, SubscriptionService, "Управление подписками")
+Rel(TVBff, SubscriptionService, "Управление подписками")
+
+Rel(SPABff, RecommendationService, "Управление подборками")
+Rel(MobileBff, RecommendationService, "Управление подборками")
+Rel(TVBff, RecommendationService, "Управление подборками")
+
+Rel(SPABff, PaymentService, "Получение платежной ссылки")
+Rel(MobileBff, PaymentService, "Получение платежной ссылки")
+
+Rel(UserService, UserDB, "читает/записывает данные")
+Rel(SubscriptionService, SubscriptionDB, "читает/записывает данные")
+Rel(PaymentService, PaymentsDB, "читает/записывает данные")
+Rel(MovieService, MovieDB, "читает/записывает данные")
+Rel(RecommendationService, RecommendationsDB, "читает/записывает данные")
+
+Rel(SubscriptionService, CinemaRMQ, "Событие инициации оплаты подписки")
+Rel(CinemaRMQ, PaymentService, "Событие инициации оплаты подписки")
+
+Rel(PaymentService, CinemaRMQ, "Результат обработки платежа")
+Rel(CinemaRMQ, SubscriptionService, "Результат обработки платежа")
+
+Rel(PaymentService, PaymentSystem, "Создание платежа и получение платежной ссылки")
+Rel(PaymentSystem, PaymentService, "Результат платежа")
+
+Rel(RecommendationService, MovieService, "Получение инф-ии о фильмах")
+Rel(RecommendationService, SubscriptionService, "Получение инф-ии о подписках")
+
+
+@enduml
