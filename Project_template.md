@@ -357,6 +357,9 @@ minikube tunnel
 https://cinemaabyss.example.com/api/movies
 и приложите скриншот развертывания helm и вывода https://cinemaabyss.example.com/api/movies
 
+- [Развертывание helm](4_task_helm_install.png)
+- [Вызов https://cinemaabyss.example.com/api/movies (helm)](4_task_movies_endpoint.png)
+
 ## Удаляем все
 
 ```bash
