@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
       - name: movies-service
-        image: ghcr.io/db-exp/cinemaabysstest/movies-service:latest
+        image: ghcr.io/nedava/architecture-cinemaabyss/movies-service:sha-9edbe4a@sha256:a2f4f78122e7637755f94c851a9e510f78d325566b0fb8f77cb272057f930e4f
         imagePullPolicy: Always
         ports:
         - containerPort: 8081

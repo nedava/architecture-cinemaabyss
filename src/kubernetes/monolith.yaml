@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
       - name: monolith
-        image:  ghcr.io/db-exp/cinemaabysstest/monolith:latest
+        image: ghcr.io/nedava/architecture-cinemaabyss/monolith:sha-9edbe4a@sha256:008849376efbb54a93b6543041ce1a07c92db3f78a090d42388101647e5c0138
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
